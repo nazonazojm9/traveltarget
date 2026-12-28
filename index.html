@@ -101,6 +101,15 @@
     .btn-green { background-color: var(--wakatake); color: var(--ink); }
     .btn-white { background-color: var(--washi); color: var(--ink); }
 
+
+    .flag-icon { width: 20px; height: 15px; object-fit: cover; border: 1.5px solid var(--ink); border-radius: 3px; vertical-align: -2px; margin-right: 5px; display: inline-block; }
+    .flag-icon-sm { width: 16px; height: 12px; margin-right: 4px; }
+    .country-tab[data-country="日本"] { background-color: #FDECEC; }
+    .country-tab[data-country="韓國"] { background-color: #E3EDFB; }
+    .country-tab[data-country="台灣"] { background-color: #FCE8E9; }
+    .country-tab[data-country="日本"].btn-tab-active { background-color: #F6B8B8 !important; }
+    .country-tab[data-country="韓國"].btn-tab-active { background-color: #A9C6F2 !important; }
+    .country-tab[data-country="台灣"].btn-tab-active { background-color: #F2A9B8 !important; }
     .btn-tab-active {
       background-color: var(--yamabuki) !important;
       transform: translate(1px, 1px);
@@ -337,13 +346,13 @@
               🌏 全部
             </button>
             <button type="button" data-country="日本" class="country-tab btn-pb btn-white px-3.5 py-2 text-sm">
-              🇯🇵 日本
+              <img class="flag-icon" src="https://flagcdn.com/w40/jp.png" alt="日本國旗" />日本
             </button>
             <button type="button" data-country="韓國" class="country-tab btn-pb btn-white px-3.5 py-2 text-sm">
-              🇰🇷 韓國
+              <img class="flag-icon" src="https://flagcdn.com/w40/kr.png" alt="韓國國旗" />韓國
             </button>
             <button type="button" data-country="台灣" class="country-tab btn-pb btn-white px-3.5 py-2 text-sm">
-              🇹🇼 台灣
+              <img class="flag-icon" src="https://flagcdn.com/w40/tw.png" alt="台灣國旗" />台灣
             </button>
           </div>
 
@@ -436,9 +445,9 @@
           <div>
             <label class="block text-xs font-bold mb-1">國家／地區 *</label>
             <select id="fCountry" class="pb-input" required>
-              <option value="日本">🇯🇵 日本</option>
-              <option value="韓國">🇰🇷 韓國</option>
-              <option value="台灣">🇹🇼 台灣</option>
+              <option value="日本">日本</option>
+              <option value="韓國">韓國</option>
+              <option value="台灣">台灣</option>
             </select>
           </div>
           <div>
@@ -520,15 +529,15 @@
       </div>
       <form id="ratesForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1">🇯🇵 日圓 JPY (1 JPY = ? HKD)</label>
+          <label class="block text-xs font-bold mb-1"><img class="flag-icon flag-icon-sm" src="https://flagcdn.com/w40/jp.png" alt="" />日圓 JPY (1 JPY = ? HKD)</label>
           <input id="rateJPY" type="number" step="0.0001" min="0" class="pb-input" required />
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">🇰🇷 韓元 KRW (1 KRW = ? HKD)</label>
+          <label class="block text-xs font-bold mb-1"><img class="flag-icon flag-icon-sm" src="https://flagcdn.com/w40/kr.png" alt="" />韓元 KRW (1 KRW = ? HKD)</label>
           <input id="rateKRW" type="number" step="0.0001" min="0" class="pb-input" required />
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">🇹🇼 台幣 TWD (1 TWD = ? HKD)</label>
+          <label class="block text-xs font-bold mb-1"><img class="flag-icon flag-icon-sm" src="https://flagcdn.com/w40/tw.png" alt="" />台幣 TWD (1 TWD = ? HKD)</label>
           <input id="rateTWD" type="number" step="0.0001" min="0" class="pb-input" required />
         </div>
         <div class="flex items-center justify-end gap-2 pt-3">
@@ -609,7 +618,7 @@
         '日本': {
           currency: 'JPY',
           symbol: '¥',
-          flag: '🇯🇵',
+          flag: 'jp', badgeBg: '#F6B8B8',
           categories: {
             '日本美食': ['東京', '大阪', '名古屋', '福岡', '其他'],
             '日本手信': ['東京', '大阪', '名古屋', '福岡', '其他'],
@@ -621,7 +630,7 @@
         '韓國': {
           currency: 'KRW',
           symbol: '₩',
-          flag: '🇰🇷',
+          flag: 'kr', badgeBg: '#A9C6F2',
           categories: {
             '韓國美食': ['首爾', '釜山'],
             '韓國手信': ['首爾', '釜山'],
@@ -633,7 +642,7 @@
         '台灣': {
           currency: 'TWD',
           symbol: 'NT$',
-          flag: '🇹🇼',
+          flag: 'tw', badgeBg: '#F2A9B8',
           categories: {
             '台灣美食': ['台北', '台中', '高雄', '台南', '其他'],
             '台灣手信': ['台北', '台中', '高雄', '台南', '其他'],
@@ -1314,7 +1323,7 @@
 
       function getFallbackImg(item) {
         var info = CATEGORY_TREE[item.country] || { flag: '🛍️' };
-        return makeSvgCard('#FCF0CD', '#F6D27A', info.flag, item.category || 'TARGET');
+        return makeSvgCard('#FCF0CD', '#F6D27A', ({ jp: '🇯🇵', kr: '🇰🇷', tw: '🇹🇼' })[info.flag] || info.flag, item.category || 'TARGET');
       }
 
       /* ---------------------------------------------------------------
@@ -1330,7 +1339,7 @@
         var pct = total === 0 ? 0 : Math.round((boughtCount / total) * 100);
 
         document.getElementById('hudProgress').textContent = '已買 ' + boughtCount + ' / ' + total;
-        document.getElementById('progressSummary').textContent = pct + '% · 預估總額 HK$' + Math.round(totalHkd).toLocaleString();
+        document.getElementById('progressSummary').textContent = pct + '%';
         document.getElementById('progressBar').style.width = pct + '%';
 
         document.querySelectorAll('.country-tab').forEach(function (btn) {
@@ -1371,7 +1380,7 @@
                   '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-full object-cover" />' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-1.5 mb-2">' +
-                  '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#A8D3E6] border-2 border-[#3E3A39]">' + info.flag + ' ' + escapeHtml(item.category) + badgeCity + '</span>' +
+                  '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 border-[#3E3A39]" style="background-color:' + (info.badgeBg || '#A8D3E6') + '"><img class="flag-icon flag-icon-sm" src="https://flagcdn.com/w40/' + info.flag + '.png" alt="" />' + escapeHtml(item.category) + badgeCity + '</span>' +
                   '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' +
                 '</div>' +
                 '<h3 class="font-bold text-[15px] leading-snug mb-1 ' + (item.bought ? 'line-through text-[#3E3A39]/55' : '') + '">' + escapeHtml(item.name) + '</h3>' +
@@ -1405,7 +1414,7 @@
                 '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="w-16 h-12 rounded-xl object-cover border-[3px] border-[#3E3A39] shrink-0 bg-[#FFFCF6]" />' +
                 '<div class="flex-1 min-w-[180px]">' +
                   '<div class="flex flex-wrap items-center gap-1.5 mb-0.5">' +
-                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#A8D3E6] border-2 border-[#3E3A39]">' + info.flag + ' ' + escapeHtml(item.category) + badgeCity + '</span>' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-[#3E3A39]" style="background-color:' + (info.badgeBg || '#A8D3E6') + '"><img class="flag-icon flag-icon-sm" src="https://flagcdn.com/w40/' + info.flag + '.png" alt="" />' + escapeHtml(item.category) + badgeCity + '</span>' +
                     '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' +
                     (item.bought ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#B9DAA5] border-2 border-[#3E3A39]">CLEAR!</span>' : '') +
                   '</div>' +
