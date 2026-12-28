@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>旅行Target ☆ Travel Target List</title>
+
+  <!-- iPhone PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="旅行Target" />
+  <meta name="theme-color" content="#FFFCF6" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Huninn (日系繪本風) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --washi: #FFFCF6;
+      --ink: #3E3A39;
+      --coral: #F2A497;
+      --yamabuki: #F6D27A;
+      --mizu: #A8D3E6;
+      --wakatake: #B9DAA5;
+      --white: #FFFFFF;
+      --shadow-flat: 4px 4px 0 #3E3A39;
+      --shadow-flat-sm: 3px 3px 0 #3E3A39;
+      --shadow-flat-lg: 6px 6px 0 #3E3A39;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Huninn', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--washi);
+      color: var(--ink);
+      overflow-x: hidden;
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+    }
+
+    /* Picture Book Shell (Flat, NO gradients) */
+    .book-shell {
+      background-color: var(--washi);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: var(--shadow-flat-lg);
+    }
+
+    .book-surface {
+      background-color: var(--white);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+    }
+
+    /* Flat Picture Book Buttons */
+    .btn-pb {
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow-flat-sm);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .btn-pb:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-flat);
+    }
+
+    .btn-pb:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn-coral { background-color: var(--coral); color: var(--ink); }
+    .btn-yellow { background-color: var(--yamabuki); color: var(--ink); }
+    .btn-sky { background-color: var(--mizu); color: var(--ink); }
+    .btn-green { background-color: var(--wakatake); color: var(--ink); }
+    .btn-white { background-color: var(--washi); color: var(--ink); }
+
+    .btn-tab-active {
+      background-color: var(--yamabuki) !important;
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Polaroid Card */
+    .polaroid-card {
+      background-color: var(--white);
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      padding: 14px 14px 16px 14px;
+      box-shadow: var(--shadow-flat);
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-3px) rotate(0deg) !important;
+      box-shadow: var(--shadow-flat-lg);
+      z-index: 5;
+    }
+
+    .tilt-0 { transform: rotate(-0.7deg); }
+    .tilt-1 { transform: rotate(0.7deg); }
+    .tilt-2 { transform: rotate(-0.3deg); }
+    .tilt-3 { transform: rotate(0.8deg); }
+
+    /* Minimalist Washi Tape Stickers */
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 78px;
+      height: 20px;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background-color: var(--coral);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .tape-sky { background-color: var(--mizu); transform: translateX(-50%) rotate(2deg); }
+    .tape-yellow { background-color: var(--yamabuki); transform: translateX(-50%) rotate(-2.5deg); }
+    .tape-green { background-color: var(--wakatake); transform: translateX(-50%) rotate(1.5deg); }
+
+    /* CLEAR Stamp */
+    .stamp-clear {
+      position: absolute;
+      top: 16px;
+      right: 12px;
+      background-color: var(--wakatake);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transform: rotate(8deg);
+      box-shadow: 2px 2px 0 var(--ink);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* List Row */
+    .list-row {
+      background-color: var(--white);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: var(--shadow-flat-sm);
+      transition: transform 0.12s ease;
+    }
+
+    .list-row:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Inputs */
+    .pb-input {
+      width: 100%;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 12px;
+      background-color: var(--washi);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .pb-input:focus {
+      background-color: var(--white);
+      box-shadow: 3px 3px 0 var(--mizu);
+    }
+
+    /* Sync Pill */
+    .sync-pill {
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--washi);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background-color: #D1D5DB;
+    }
+
+    .sync-dot.synced { background-color: var(--wakatake); }
+    .sync-dot.syncing { background-color: var(--yamabuki); }
+    .sync-dot.error { background-color: var(--coral); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(62, 58, 57, 0.35);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--washi);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: var(--shadow-flat-lg);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: var(--yamabuki);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-flat-sm);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="max-w-6xl mx-auto">
+    <div class="book-shell p-4 sm:p-6">
+
+      <!-- ==================== HEADER ==================== -->
+      <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#F6D27A] border-[3px] border-[#3E3A39] flex items-center justify-center text-2xl shadow-[3px_3px_0_#3E3A39]">
+            ✈️
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-none">
+                旅行Target List
+              </h1>
+              <span class="bg-[#F2A497] border-[2px] border-[#3E3A39] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                by hikakaru
+              </span>
+            </div>
+            <p class="text-xs font-bold text-[#3E3A39]/75 mt-1">
+              ☆ 必買必食清單 ☆
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Progress Counter -->
+          <div class="bg-[#F6D27A] border-[3px] border-[#3E3A39] rounded-full px-3.5 py-1.5 text-sm font-bold shadow-[2px_2px_0_#3E3A39]" id="hudProgress">
+            已買 0 / 0
+          </div>
+
+          <!-- Cloud Sync Pill + Manual Sync Button -->
+          <div class="sync-pill" id="syncStatusPill">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncText">本機模式</span>
+          </div>
+          <button id="btnManualSync" type="button" class="btn-pb btn-sky px-3 py-1.5 text-xs" title="立即從雲端同步">
+            🔄 同步
+          </button>
+
+          <!-- Audio Toggle -->
+          <button id="btnAudioToggle" type="button" class="btn-pb btn-white px-3 py-1.5 text-xs" title="切換音效">
+            🔊
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== MAIN PANEL ==================== -->
+      <main class="book-surface p-3 sm:p-5">
+
+        <!-- Country Tabs & Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-[3px] border-dashed border-[#3E3A39]/20">
+          <div class="flex flex-wrap items-center gap-2" id="countryTabs">
+            <button type="button" data-country="ALL" class="country-tab btn-pb btn-white px-3.5 py-2 text-sm btn-tab-active">
+              🌏 全部
+            </button>
+            <button type="button" data-country="日本" class="country-tab btn-pb btn-white px-3.5 py-2 text-sm">
+              🇯🇵 日本
+            </button>
+            <button type="button" data-country="韓國" class="country-tab btn-pb btn-white px-3.5 py-2 text-sm">
+              🇰🇷 韓國
+            </button>
+            <button type="button" data-country="台灣" class="country-tab btn-pb btn-white px-3.5 py-2 text-sm">
+              🇹🇼 台灣
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnAddItem" type="button" class="btn-pb btn-coral px-4 py-2 text-sm">
+              ＋ 新增目標
+            </button>
+            <button id="btnRates" type="button" class="btn-pb btn-sky px-3 py-2 text-sm">
+              💱 匯率設定
+            </button>
+            <button id="btnBackup" type="button" class="btn-pb btn-green px-3 py-2 text-sm">
+              💾 備份／匯入
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 mb-4">
+          <div class="md:col-span-3">
+            <select id="filterCategory" class="pb-input">
+              <option value="ALL">全部類型</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="filterCity" class="pb-input">
+              <option value="ALL">全部城市</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <input id="searchInput" type="text" class="pb-input" placeholder="🔍 搜尋商品名 / 購物處..." />
+          </div>
+          <div class="md:col-span-4 flex flex-wrap items-center justify-end gap-2">
+            <div class="flex items-center gap-1">
+              <button type="button" data-status="ALL" class="status-tab btn-pb btn-white px-2.5 py-1.5 text-xs btn-tab-active">
+                全部
+              </button>
+              <button type="button" data-status="TODO" class="status-tab btn-pb btn-white px-2.5 py-1.5 text-xs">
+                未買
+              </button>
+              <button type="button" data-status="DONE" class="status-tab btn-pb btn-white px-2.5 py-1.5 text-xs">
+                已買
+              </button>
+            </div>
+            <button id="btnViewToggle" type="button" class="btn-pb btn-yellow px-3 py-1.5 text-xs">
+              📋 清單模式
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between text-xs font-bold mb-1">
+            <span>🎯 攻略進度 PROGRESS</span>
+            <span id="progressSummary">0%</span>
+          </div>
+          <div class="w-full h-4 bg-[#FFFCF6] border-[3px] border-[#3E3A39] rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-[#B9DAA5] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Items Grid / List -->
+        <div id="itemsContainer"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-12 px-4 bg-[#FFFCF6] border-[3px] border-dashed border-[#3E3A39]/35 rounded-3xl">
+          <div class="text-5xl mb-3">🧸</div>
+          <p class="font-bold text-base mb-1">暫時搵唔到符合條件嘅目標～</p>
+          <p class="text-xs font-bold text-[#3E3A39]/65 mb-4">試下切換分類，或者按「＋ 新增目標」加入新商品！</p>
+          <button id="btnEmptyAdd" type="button" class="btn-pb btn-yellow px-4 py-2 text-sm">
+            ＋ 新增目標
+          </button>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT MODAL ==================== -->
+  <div id="itemModal" class="modal-backdrop">
+    <div class="modal-window p-5">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b-[3px] border-[#3E3A39]">
+        <h2 id="itemModalTitle" class="text-xl font-bold">＋ 新增目標</h2>
+        <button type="button" id="btnCloseItemModal" class="btn-pb btn-white w-9 h-9 text-sm">✕</button>
+      </div>
+
+      <form id="itemForm" class="space-y-3">
+        <input type="hidden" id="editItemId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">國家／地區 *</label>
+            <select id="fCountry" class="pb-input" required>
+              <option value="日本">🇯🇵 日本</option>
+              <option value="韓國">🇰🇷 韓國</option>
+              <option value="台灣">🇹🇼 台灣</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">類型 *</label>
+            <select id="fCategory" class="pb-input" required></select>
+          </div>
+          <div id="fCityWrap">
+            <label class="block text-xs font-bold mb-1">城市</label>
+            <select id="fCity" class="pb-input"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">商品／食物名稱 *</label>
+          <input id="fName" type="text" class="pb-input" placeholder="例如：Madeca 21 積雪草舒緩噴霧" required />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">購物處／店舖</label>
+          <input id="fStore" type="text" class="pb-input" placeholder="例如：韓國 Daiso / 名古屋機場" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1" id="fLocalPriceLabel">當地價錢</label>
+            <input id="fLocalPrice" type="number" step="any" min="0" class="pb-input" placeholder="輸入當地價錢" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">港幣價錢 (HKD)</label>
+            <input id="fHkdPrice" type="number" step="any" min="0" class="pb-input" placeholder="自動換算" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">用途／備註</label>
+          <textarea id="fPurpose" rows="2" class="pb-input" placeholder="功效、色號建議、推薦菜式..."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">原文 Link</label>
+          <input id="fLink" type="url" class="pb-input" placeholder="https://..." />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">上載截圖（自動壓縮）</label>
+            <input id="fImageFile" type="file" accept="image/*" class="pb-input text-xs py-1.5" />
+<div id="aiScanStatus" style="font-size:12px; color:#3E3A39; margin-top:4px; display:none;"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">或圖片 URL</label>
+            <input id="fImageUrl" type="url" class="pb-input" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div id="fImagePreviewWrap" class="hidden bg-white border-[3px] border-[#3E3A39] rounded-2xl p-3 text-center">
+          <img id="fImagePreview" src="" alt="Preview" class="max-h-40 mx-auto rounded-xl object-contain" />
+          <div class="mt-2.5">
+            <button type="button" id="btnClearPreview" class="btn-pb btn-white px-3 py-1 text-xs">
+              移除圖片
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t-2 border-dashed border-[#3E3A39]/20">
+          <button type="button" id="btnCancelItem" class="btn-pb btn-white px-4 py-2 text-sm">取消</button>
+          <button type="submit" class="btn-pb btn-yellow px-5 py-2 text-sm">💾 儲存目標</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== RATE SETTINGS MODAL ==================== -->
+  <div id="ratesModal" class="modal-backdrop">
+    <div class="modal-window p-5 max-w-md">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b-[3px] border-[#3E3A39]">
+        <h2 class="text-xl font-bold">💱 匯率設定 (轉 HKD)</h2>
+        <button type="button" id="btnCloseRates" class="btn-pb btn-white w-9 h-9 text-sm">✕</button>
+      </div>
+      <form id="ratesForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">🇯🇵 日圓 JPY (1 JPY = ? HKD)</label>
+          <input id="rateJPY" type="number" step="0.0001" min="0" class="pb-input" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">🇰🇷 韓元 KRW (1 KRW = ? HKD)</label>
+          <input id="rateKRW" type="number" step="0.0001" min="0" class="pb-input" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">🇹🇼 台幣 TWD (1 TWD = ? HKD)</label>
+          <input id="rateTWD" type="number" step="0.0001" min="0" class="pb-input" required />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3">
+          <button type="button" id="btnResetRates" class="btn-pb btn-white px-3 py-2 text-xs">重設預設值</button>
+          <button type="submit" class="btn-pb btn-yellow px-4 py-2 text-sm">儲存並重算 HKD</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BACKUP / IMPORT MODAL ==================== -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="modal-window p-5 max-w-md">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b-[3px] border-[#3E3A39]">
+        <h2 class="text-xl font-bold">💾 備份／匯入 (JSON)</h2>
+        <button type="button" id="btnCloseBackup" class="btn-pb btn-white w-9 h-9 text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <p class="text-xs font-bold leading-relaxed">
+          你可以匯出目前清單作本地備份，或者匯入 JSON 檔案（包含已上傳截圖同匯率設定）。
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="btnExportJson" class="btn-pb btn-green py-2.5 text-sm">
+            ⬇️ 匯出 JSON
+          </button>
+          <label class="btn-pb btn-sky py-2.5 text-sm cursor-pointer">
+            ⬆️ 匯入 JSON
+            <input type="file" id="importJsonFile" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <button type="button" id="btnCopyJson" class="btn-pb btn-white w-full py-2 text-xs">
+          📋 複製 JSON 到剪貼簿
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- ==================== SINGLE CLEAN SCRIPT BLOCK ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         SUPABASE CONFIGURATION
+         填上你的 Supabase Project URL 與 anon public key 即可啟用雲端同步
+      --------------------------------------------------------------- */
+      const SUPABASE_URL = 'https://xnukaxszrmjypbdfotsj.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhudWtheHN6cm1qeXBiZGZvdHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODQxODEsImV4cCI6MjExMzE2MDE4MX0.Juww4adTPBJyLZtcoPMlPdDASG-_CQEs5tGGnD2Sr44';
+
+      var supabaseClient = null;
+      if (
+        typeof window.supabase !== 'undefined' &&
+        SUPABASE_URL &&
+        SUPABASE_URL.indexOf('https://') === 0 &&
+        SUPABASE_URL !== 'YOUR_SUPABASE_URL' &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY'
+      ) {
+        try {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } catch (err) {
+          supabaseClient = null;
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         CONSTANTS & STRICT CATEGORY TREE
+         Order: 美食 → 手信 → 藥妝 / Olive Young → daiso → 便利店
+      --------------------------------------------------------------- */
+      var STORAGE_KEY = 'travel_target_arcade_v11';
+      var RATES_KEY = 'travel_target_rates_v2';
+      var DEFAULT_RATES = { JPY: 0.052, KRW: 0.0058, TWD: 0.24 };
+
+      var CATEGORY_TREE = {
+        '日本': {
+          currency: 'JPY',
+          symbol: '¥',
+          flag: '🇯🇵',
+          categories: {
+            '日本美食': ['東京', '大阪', '名古屋', '福岡', '其他'],
+            '日本手信': ['東京', '大阪', '名古屋', '福岡', '其他'],
+            '日本藥妝': [],
+            '日本daiso': [],
+            '日本便利店': []
+          }
+        },
+        '韓國': {
+          currency: 'KRW',
+          symbol: '₩',
+          flag: '🇰🇷',
+          categories: {
+            '韓國美食': ['首爾', '釜山'],
+            '韓國手信': ['首爾', '釜山'],
+            '韓國Olive Young': [],
+            '韓國daiso': [],
+            '韓國便利店': []
+          }
+        },
+        '台灣': {
+          currency: 'TWD',
+          symbol: 'NT$',
+          flag: '🇹🇼',
+          categories: {
+            '台灣美食': ['台北', '台中', '高雄', '台南', '其他'],
+            '台灣手信': ['台北', '台中', '高雄', '台南', '其他'],
+            '台灣藥妝': [],
+            '台灣便利店': []
+          }
+        }
+      };
+
+      var TAPE_CLASSES = ['', 'tape-sky', 'tape-yellow', 'tape-green'];
+
+      function makeSvgCard(bg, accent, emoji, label) {
+        var safeLabel = String(label || '').replace(/[<>&"']/g, '');
+        var svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250">' +
+          '<rect width="400" height="250" fill="' + bg + '"/>' +
+          '<circle cx="62" cy="54" r="30" fill="' + accent + '" opacity="0.6"/>' +
+          '<circle cx="338" cy="196" r="38" fill="' + accent + '" opacity="0.5"/>' +
+          '<rect x="20" y="18" width="360" height="214" rx="20" fill="none" stroke="#3E3A39" stroke-width="3" stroke-dasharray="8 6" opacity="0.22"/>' +
+          '<text x="200" y="114" font-size="66" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
+          '<text x="200" y="190" font-family="sans-serif" font-size="22" font-weight="700" fill="#3E3A39" text-anchor="middle">' + safeLabel + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      function getInitialItems() {
+        return [
+          {
+            id: 'item-1',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: 'Madeca 21 積雪草舒緩噴霧 (TECA Solution Soothing Mist Toner)',
+            store: '韓國 Daiso',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '保濕提亮、舒緩肌膚（貼文指噴兩天臉亮得像反光板）',
+            link: 'https://www.threads.com/@dooreum2006iro/post/DhQIKscH33Z',
+            image: makeSvgCard('#E4F2DA', '#B9DAA5', '🌿', 'Madeca 21'),
+            bought: false
+          },
+          {
+            id: 'item-2',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: '微針精華豐唇唇蜜（建議色號 02）',
+            store: '韓國 Daiso',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '豐唇效果，想要紅潤一點建議買 02 色號',
+            link: 'https://www.threads.com/@dooreum2006iro/post/DhQIKscH33Z',
+            image: makeSvgCard('#FBE1DC', '#F2A497', '💄', '豐唇唇蜜 02'),
+            bought: false
+          },
+          {
+            id: 'item-3',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: 'Daiso 厚軟粉撲 (#도톰말량 #밀착피부)',
+            store: '韓國 Daiso',
+            localPrice: 1000,
+            hkdPrice: Math.round(1000 * DEFAULT_RATES.KRW),
+            purpose: 'thetoollab 平替，適合拍液體底妝、腮紅、陰影',
+            link: '',
+            image: makeSvgCard('#FBE6E1', '#F2A497', '🧽', '厚軟粉撲'),
+            bought: false
+          },
+          {
+            id: 'item-4',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: 'FUSIDERM 泛醇 B5 修復霜 / BB 霜（東和製藥）',
+            store: '韓國 Daiso',
+            localPrice: 5000,
+            hkdPrice: Math.round(5000 * DEFAULT_RATES.KRW),
+            purpose: '修復霜不黏膩、隔天臉嫩；BB 霜帶灰調，上臉像本身皮膚光澤',
+            link: 'https://www.threads.com/@avv6533/post/DhSjTJJI9XM',
+            image: makeSvgCard('#FCF0CD', '#F6D27A', '🧴', 'FUSIDERM B5'),
+            bought: false
+          },
+          {
+            id: 'item-5',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: 'CNP bye od-td 局部鎮靜凝膠 (Spot Calming Gel 10ml)',
+            store: '韓國 Daiso',
+            localPrice: 5000,
+            hkdPrice: Math.round(5000 * DEFAULT_RATES.KRW),
+            purpose: '對付紅腫大痘',
+            link: '',
+            image: makeSvgCard('#E4F2DA', '#B9DAA5', '💚', 'CNP 鎮靜凝膠'),
+            bought: false
+          },
+          {
+            id: 'item-6',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: 'MEDIPEEL+ MELANONX 淡斑安瓶 / A醇眼霜（Eye Cream）',
+            store: '韓國 Daiso',
+            localPrice: 5000,
+            hkdPrice: Math.round(5000 * DEFAULT_RATES.KRW),
+            purpose: '淡斑安瓶 ₩5,000、A醇眼霜 ₩3,000，淡斑提亮及眼部護理',
+            link: '',
+            image: makeSvgCard('#FBE1DC', '#F2A497', '✨', 'MEDIPEEL+'),
+            bought: false
+          },
+          {
+            id: 'item-7',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: '韓國 DAISO TAG 純素暈染眼線掃 (Vegan Multi Smudging and Eyeliner Brush)',
+            store: '韓國 Daiso',
+            localPrice: '',
+            hkdPrice: 40,
+            purpose: '純素暈染及眼線掃（代購參考價 HKD 40）',
+            link: '',
+            image: makeSvgCard('#FCF0CD', '#F6D27A', '🖌️', 'TAG 眼線掃'),
+            bought: false
+          },
+          {
+            id: 'item-8',
+            country: '韓國',
+            category: '韓國Olive Young',
+            city: '',
+            name: 'Dr. Althea 345 修護霜 (345 Relief Cream)',
+            store: '韓國 Olive Young',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '修護、退紅、鎮靜（唧完黑頭/手痕爆紅後塗抹，亦可妝前當面霜用）',
+            link: '',
+            image: makeSvgCard('#E2F0F7', '#A8D3E6', '🤍', 'Dr. Althea 345'),
+            bought: false
+          },
+          {
+            id: 'item-9',
+            country: '韓國',
+            category: '韓國Olive Young',
+            city: '',
+            name: 'Dr. FORHAIR Folligen Thickening Scalp Serum 頭皮精華（50ml×2）',
+            store: '韓國 Olive Young',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '拯救髮縫／防脫髮頭皮精華，適合頭髮較油的人',
+            link: '',
+            image: makeSvgCard('#FBE1DC', '#F2A497', '💆‍♀️', 'Dr. FORHAIR'),
+            bought: false
+          },
+          {
+            id: 'item-10',
+            country: '韓國',
+            category: '韓國daiso',
+            city: '',
+            name: '辣椒玉米脆片 (칠리콘 / Chili Corn Snack)',
+            store: '韓國 Daiso',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '貼文指沒買會飲恨的零食',
+            link: '',
+            image: makeSvgCard('#FCF0CD', '#F6D27A', '🌶️', '辣椒玉米脆片'),
+            bought: false
+          },
+          {
+            id: 'item-11',
+            country: '日本',
+            category: '日本手信',
+            city: '其他',
+            name: '祇園辻利 OOLCOCON 抹茶曲奇 (Saku Horo Cookie)',
+            store: '京都／大阪伴手禮',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '宇治抹茶曲奇伴手禮',
+            link: '',
+            image: makeSvgCard('#E4F2DA', '#B9DAA5', '🍵', '祇園辻利曲奇'),
+            bought: false
+          },
+          {
+            id: 'item-12',
+            country: '日本',
+            category: '日本手信',
+            city: '名古屋',
+            name: '弁才天 黃金砂利餅（花生餡麻糬）',
+            store: '名古屋機場 T1 3樓出發大廳',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '外皮煙韌薄身，內餡鹹甜花生醬加砂糖粒',
+            link: '',
+            image: makeSvgCard('#FCF0CD', '#F6D27A', '🥜', '黃金砂利餅'),
+            bought: false
+          },
+          {
+            id: 'item-13',
+            country: '日本',
+            category: '日本藥妝',
+            city: '',
+            name: 'CEZANNE 無縫毛孔遮瑕蜜粉 02 (Seamless Cover Powder)',
+            store: '日本藥妝',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '粉質細膩、柔焦毛孔，2026 開架熱門',
+            link: '',
+            image: makeSvgCard('#FBE1DC', '#F2A497', '🌸', 'CEZANNE 蜜粉'),
+            bought: false
+          },
+          {
+            id: 'item-14',
+            country: '日本',
+            category: '日本藥妝',
+            city: '',
+            name: 'KISSME FERME 裸光持久精華粉底液 (Serum Cover Liquid Founde)',
+            store: '日本藥妝',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: 'SPF50+/PA++++，輕薄遮瑕、暗沉少、保濕度高',
+            link: '',
+            image: makeSvgCard('#FCF0CD', '#F6D27A', '💧', 'KISSME 粉底液'),
+            bought: false
+          },
+          {
+            id: 'item-15',
+            country: '日本',
+            category: '日本藥妝',
+            city: '',
+            name: 'KAIKA M Repair Sarasara Boost Hairmist 護髮噴霧 (200ml)',
+            store: '日本 Donki',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '吹頭前噴令漂染毛躁髮質變得順滑',
+            link: '',
+            image: makeSvgCard('#E2F0F7', '#A8D3E6', '💜', 'KAIKA 護髮噴霧'),
+            bought: false
+          },
+          {
+            id: 'item-16',
+            country: '日本',
+            category: '日本美食',
+            city: '名古屋',
+            name: '名古屋山本屋 期間限定味噌煮烏冬',
+            store: '名古屋山本屋',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '軟爛豬軟骨味噌煮烏冬（期間限定）',
+            link: '',
+            image: makeSvgCard('#FCF0CD', '#F6D27A', '🍲', '山本屋烏冬'),
+            bought: false
+          },
+          {
+            id: 'item-17',
+            country: '台灣',
+            category: '台灣美食',
+            city: '高雄',
+            name: '厚得福',
+            store: '高雄',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: 'BTS 同款！推薦豬肉餡餅、牛肉捲餅、鮮肉湯包、蟹黃湯包、相思/巧克力飛餅、炒青菜、炸排骨、紅油炒手、炸醬麵、紅油皮蛋拌麵、原汁牛肉湯、甜烙餅',
+            link: '',
+            image: makeSvgCard('#FBE1DC', '#F2A497', '🥟', '高雄 厚得福'),
+            bought: false
+          },
+          {
+            id: 'item-18',
+            country: '日本',
+            category: '日本藥妝',
+            city: '',
+            name: 'CEZANNE 濾鏡提亮粉餅 01 (Tone Filter Highlight)',
+            store: '日本藥妝',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '霧面提亮、面中整理神器！輕拍淚溝凹陷處和鼻樑令臉部立體乾淨',
+            link: '',
+            image: makeSvgCard('#FCF0CD', '#F6D27A', '✨', 'CEZANNE 提亮'),
+            bought: false
+          },
+          {
+            id: 'item-19',
+            country: '日本',
+            category: '日本藥妝',
+            city: '',
+            name: 'KATE 柔焦蜜粉餅 (Smooth Fit Pressed Powder)',
+            store: '日本藥妝',
+            localPrice: '',
+            hkdPrice: '',
+            purpose: '控油、毛孔柔焦與透明感，高比例胺基酸粉體，粉盒超薄附鏡（不到 1 公分）',
+            link: '',
+            image: makeSvgCard('#E2F0F7', '#A8D3E6', '🖤', 'KATE 蜜粉餅'),
+            bought: false
+          }
+        ];
+      }
+
+      /* ---------------------------------------------------------------
+         STATE
+      --------------------------------------------------------------- */
+      var items = [];
+      var rates = { JPY: DEFAULT_RATES.JPY, KRW: DEFAULT_RATES.KRW, TWD: DEFAULT_RATES.TWD };
+      var filterCountry = 'ALL';
+      var filterCategory = 'ALL';
+      var filterCity = 'ALL';
+      var filterStatus = 'ALL';
+      var searchQuery = '';
+      var viewMode = 'polaroid';
+      var soundEnabled = true;
+      var formUploadedImage = '';
+      var realtimeChannel = null;
+      var realtimeTimer = null;
+
+      /* ---------------------------------------------------------------
+         UI HELPERS
+      --------------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2400);
+      }
+
+      function setSyncStatus(state, text) {
+        var dot = document.getElementById('syncDot');
+        var label = document.getElementById('syncText');
+        if (!dot || !label) return;
+        dot.className = 'sync-dot';
+        if (state === 'synced' || state === 'syncing' || state === 'error') {
+          dot.classList.add(state);
+        }
+        label.textContent = text;
+      }
+
+      function playChime(type) {
+        if (!soundEnabled) return;
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          if (type === 'clear') {
+            osc.frequency.setValueAtTime(659, ctx.currentTime);
+            osc.frequency.setValueAtTime(880, ctx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.26);
+          } else {
+            osc.frequency.setValueAtTime(520, ctx.currentTime);
+            gain.gain.setValueAtTime(0.04, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.09);
+          }
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         LOCAL STORAGE
+      --------------------------------------------------------------- */
+      function loadLocalData() {
+        try {
+          var savedRates = localStorage.getItem(RATES_KEY);
+          if (savedRates) {
+            var parsedRates = JSON.parse(savedRates);
+            rates = {
+              JPY: parseFloat(parsedRates.JPY) || DEFAULT_RATES.JPY,
+              KRW: parseFloat(parsedRates.KRW) || DEFAULT_RATES.KRW,
+              TWD: parseFloat(parsedRates.TWD) || DEFAULT_RATES.TWD
+            };
+          }
+        } catch (err) {
+          rates = { JPY: DEFAULT_RATES.JPY, KRW: DEFAULT_RATES.KRW, TWD: DEFAULT_RATES.TWD };
+        }
+
+        try {
+          var savedItems = localStorage.getItem(STORAGE_KEY);
+          if (savedItems) {
+            var parsedItems = JSON.parse(savedItems);
+            if (Array.isArray(parsedItems)) {
+              items = parsedItems;
+              return;
+            }
+          }
+        } catch (err) {
+          // fallback below
+        }
+
+        items = getInitialItems();
+        saveLocalData();
+      }
+
+      function saveLocalData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (err) {
+          showToast('本地儲存空間已滿，建議壓縮圖片或先匯出 JSON！');
+        }
+      }
+
+      function saveRates() {
+        try {
+          localStorage.setItem(RATES_KEY, JSON.stringify(rates));
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         SUPABASE CLOUD SYNC FUNCTIONS
+      --------------------------------------------------------------- */
+      async function loadFromCloud(options) {
+        var silent = options && options.silent;
+        if (!supabaseClient) {
+          setSyncStatus('', '本機模式');
+          return;
+        }
+        if (!silent) setSyncStatus('syncing', '雲端同步中...');
+        try {
+          var result = await supabaseClient
+            .from('travel_targets')
+            .select('id, data')
+            .order('updated_at', { ascending: false });
+
+          if (result.error) throw result.error;
+
+          if (result.data && result.data.length > 0) {
+            var settingsRow = result.data.find(function (row) { return row.id === '__settings__'; });
+            if (settingsRow && settingsRow.data && settingsRow.data.rates) {
+              rates = {
+                JPY: parseFloat(settingsRow.data.rates.JPY) || DEFAULT_RATES.JPY,
+                KRW: parseFloat(settingsRow.data.rates.KRW) || DEFAULT_RATES.KRW,
+                TWD: parseFloat(settingsRow.data.rates.TWD) || DEFAULT_RATES.TWD
+              };
+              saveRates();
+            }
+            items = result.data
+              .filter(function (row) { return row.id !== '__settings__'; })
+              .map(function (row) { return row.data; });
+            saveLocalData();
+            renderAll();
+            setSyncStatus('synced', '已同步 ☁️');
+            if (!silent) showToast('已從雲端同步最新清單！');
+          } else {
+            await syncAllToCloud();
+          }
+        } catch (err) {
+          setSyncStatus('error', '同步失敗');
+          if (!silent) showToast('雲端同步失敗，已保留本機資料');
+        }
+      }
+
+      /* 電話／電腦即時同步：另一部機改完，呢邊自動更新，唔使 refresh。
+         前提：Supabase 要將 travel_targets 加入 supabase_realtime publication（見 schema.sql）。 */
+      function subscribeRealtime() {
+        if (!supabaseClient || realtimeChannel) return;
+        try {
+          realtimeChannel = supabaseClient
+            .channel('travel-targets-changes')
+            .on('postgres_changes',
+              { event: '*', schema: 'public', table: 'travel_targets' },
+              function () {
+                clearTimeout(realtimeTimer);
+                realtimeTimer = setTimeout(function () {
+                  loadFromCloud({ silent: true });
+                }, 600);
+              })
+            .subscribe();
+        } catch (err) {
+          realtimeChannel = null;
+        }
+      }
+
+      async function upsertSettingsToCloud() {
+        if (!supabaseClient) return;
+        try {
+          await supabaseClient.from('travel_targets').upsert({
+            id: '__settings__',
+            data: { rates: rates },
+            updated_at: new Date().toISOString()
+          });
+        } catch (err) { /* 匯率同步失敗唔阻礙本機使用 */ }
+      }
+
+      async function upsertItemToCloud(item) {
+        if (!supabaseClient || !item) return;
+        setSyncStatus('syncing', '雲端同步中...');
+        try {
+          var result = await supabaseClient
+            .from('travel_targets')
+            .upsert({
+              id: item.id,
+              data: item,
+              updated_at: new Date().toISOString()
+            });
+          if (result.error) throw result.error;
+          setSyncStatus('synced', '已同步 ☁️');
+        } catch (err) {
+          setSyncStatus('error', '同步失敗');
+        }
+      }
+
+      async function deleteItemFromCloud(id) {
+        if (!supabaseClient || !id) return;
+        setSyncStatus('syncing', '雲端同步中...');
+        try {
+          var result = await supabaseClient
+            .from('travel_targets')
+            .delete()
+            .eq('id', id);
+          if (result.error) throw result.error;
+          setSyncStatus('synced', '已同步 ☁️');
+        } catch (err) {
+          setSyncStatus('error', '同步失敗');
+        }
+      }
+
+      async function syncAllToCloud() {
+        if (!supabaseClient || !items.length) return;
+        setSyncStatus('syncing', '雲端同步中...');
+        try {
+          var nowIso = new Date().toISOString();
+          var rows = items.map(function (item) {
+            return {
+              id: item.id,
+              data: item,
+              updated_at: nowIso
+            };
+          });
+          rows.push({ id: '__settings__', data: { rates: rates }, updated_at: nowIso });
+          var result = await supabaseClient
+            .from('travel_targets')
+            .upsert(rows);
+          if (result.error) throw result.error;
+          setSyncStatus('synced', '已同步 ☁️');
+          showToast('已將全部清單同步到雲端！');
+        } catch (err) {
+          setSyncStatus('error', '同步失敗');
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         CASCADING FILTERS
+      --------------------------------------------------------------- */
+      function updateFilterDropdowns() {
+        var catSelect = document.getElementById('filterCategory');
+        var citySelect = document.getElementById('filterCity');
+        var cats = [];
+
+        if (filterCountry === 'ALL') {
+          Object.keys(CATEGORY_TREE).forEach(function (country) {
+            Object.keys(CATEGORY_TREE[country].categories).forEach(function (cat) {
+              cats.push(cat);
+            });
+          });
+        } else if (CATEGORY_TREE[filterCountry]) {
+          Object.keys(CATEGORY_TREE[filterCountry].categories).forEach(function (cat) {
+            cats.push(cat);
+          });
+        }
+
+        if (filterCategory !== 'ALL' && cats.indexOf(filterCategory) === -1) {
+          filterCategory = 'ALL';
+        }
+
+        catSelect.innerHTML = '<option value="ALL">全部類型</option>' +
+          cats.map(function (c) {
+            return '<option value="' + escapeHtml(c) + '"' + (filterCategory === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+          }).join('');
+
+        var cities = [];
+        if (filterCategory !== 'ALL') {
+          Object.keys(CATEGORY_TREE).forEach(function (country) {
+            var list = CATEGORY_TREE[country].categories[filterCategory];
+            if (Array.isArray(list)) cities = list;
+          });
+        }
+
+        if (filterCity !== 'ALL' && cities.indexOf(filterCity) === -1) {
+          filterCity = 'ALL';
+        }
+
+        citySelect.innerHTML = '<option value="ALL">' + (cities.length ? '全部城市' : '無城市細分') + '</option>' +
+          cities.map(function (city) {
+            return '<option value="' + escapeHtml(city) + '"' + (filterCity === city ? ' selected' : '') + '>' + escapeHtml(city) + '</option>';
+          }).join('');
+        citySelect.disabled = cities.length === 0;
+      }
+
+      function updateFormCategories(selectedCat, selectedCity) {
+        var country = document.getElementById('fCountry').value;
+        var info = CATEGORY_TREE[country];
+        var catSelect = document.getElementById('fCategory');
+        var cats = Object.keys(info.categories);
+
+        catSelect.innerHTML = cats.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('');
+
+        if (selectedCat && cats.indexOf(selectedCat) > -1) {
+          catSelect.value = selectedCat;
+        }
+
+        document.getElementById('fLocalPriceLabel').textContent = '當地價錢 (' + info.currency + ' ' + info.symbol + ')';
+        updateFormCities(selectedCity);
+      }
+
+      function updateFormCities(selectedCity) {
+        var country = document.getElementById('fCountry').value;
+        var category = document.getElementById('fCategory').value;
+        var cities = CATEGORY_TREE[country].categories[category] || [];
+        var wrap = document.getElementById('fCityWrap');
+        var citySelect = document.getElementById('fCity');
+
+        if (cities.length === 0) {
+          wrap.style.opacity = '0.45';
+          citySelect.disabled = true;
+          citySelect.innerHTML = '<option value="">無需選擇</option>';
+        } else {
+          wrap.style.opacity = '1';
+          citySelect.disabled = false;
+          citySelect.innerHTML = cities.map(function (city) {
+            return '<option value="' + escapeHtml(city) + '">' + escapeHtml(city) + '</option>';
+          }).join('');
+          if (selectedCity && cities.indexOf(selectedCity) > -1) {
+            citySelect.value = selectedCity;
+          }
+        }
+      }
+
+      function getFilteredItems() {
+        var q = searchQuery.trim().toLowerCase();
+        return items.filter(function (item) {
+          if (filterCountry !== 'ALL' && item.country !== filterCountry) return false;
+          if (filterCategory !== 'ALL' && item.category !== filterCategory) return false;
+          if (filterCity !== 'ALL' && item.city !== filterCity) return false;
+          if (filterStatus === 'TODO' && item.bought) return false;
+          if (filterStatus === 'DONE' && !item.bought) return false;
+          if (q) {
+            var hay = (item.name + ' ' + item.store + ' ' + item.purpose + ' ' + item.category + ' ' + item.city).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function formatPriceText(item) {
+        var info = CATEGORY_TREE[item.country] || { symbol: '' };
+        var hasLocal = item.localPrice !== '' && item.localPrice !== null && item.localPrice !== undefined && !isNaN(parseFloat(item.localPrice));
+        var hasHkd = item.hkdPrice !== '' && item.hkdPrice !== null && item.hkdPrice !== undefined && !isNaN(parseFloat(item.hkdPrice));
+        if (!hasLocal && !hasHkd) return '未標價';
+        var parts = [];
+        if (hasLocal) parts.push(info.symbol + Number(item.localPrice).toLocaleString());
+        if (hasHkd) parts.push('HK$' + Math.round(Number(item.hkdPrice)).toLocaleString());
+        return parts.join(' / ');
+      }
+
+      function getFallbackImg(item) {
+        var info = CATEGORY_TREE[item.country] || { flag: '🛍️' };
+        return makeSvgCard('#FCF0CD', '#F6D27A', info.flag, item.category || 'TARGET');
+      }
+
+      /* ---------------------------------------------------------------
+         RENDER
+      --------------------------------------------------------------- */
+      function renderHUD() {
+        var total = items.length;
+        var boughtCount = items.filter(function (i) { return i.bought; }).length;
+        var totalHkd = items.reduce(function (sum, i) {
+          var val = parseFloat(i.hkdPrice);
+          return sum + (isNaN(val) ? 0 : val);
+        }, 0);
+        var pct = total === 0 ? 0 : Math.round((boughtCount / total) * 100);
+
+        document.getElementById('hudProgress').textContent = '已買 ' + boughtCount + ' / ' + total;
+        document.getElementById('progressSummary').textContent = pct + '% · 預估總額 HK$' + Math.round(totalHkd).toLocaleString();
+        document.getElementById('progressBar').style.width = pct + '%';
+
+        document.querySelectorAll('.country-tab').forEach(function (btn) {
+          btn.classList.toggle('btn-tab-active', btn.dataset.country === filterCountry);
+        });
+        document.querySelectorAll('.status-tab').forEach(function (btn) {
+          btn.classList.toggle('btn-tab-active', btn.dataset.status === filterStatus);
+        });
+        document.getElementById('btnViewToggle').textContent = viewMode === 'polaroid' ? '📋 清單模式' : '📸 圖片模式';
+      }
+
+      function renderItems() {
+        var container = document.getElementById('itemsContainer');
+        var empty = document.getElementById('emptyState');
+        var list = getFilteredItems();
+
+        if (list.length === 0) {
+          container.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        if (viewMode === 'polaroid') {
+          container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2';
+          container.innerHTML = list.map(function (item, idx) {
+            var info = CATEGORY_TREE[item.country] || { flag: '🌏' };
+            var imgSrc = item.image || getFallbackImg(item);
+            var tapeClass = TAPE_CLASSES[idx % TAPE_CLASSES.length];
+            var tiltClass = 'tilt-' + (idx % 4);
+            var badgeCity = item.city ? ' · ' + escapeHtml(item.city) : '';
+
+            return (
+              '<article class="polaroid-card ' + tiltClass + ' ' + (item.bought ? 'opacity-90' : '') + '">' +
+                '<div class="washi-tape ' + tapeClass + '"></div>' +
+                (item.bought ? '<div class="stamp-clear">CLEAR!</div>' : '') +
+                '<div class="aspect-[16/10] w-full overflow-hidden rounded-2xl border-[3px] border-[#3E3A39] bg-[#FFFCF6] mb-3">' +
+                  '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-full object-cover" />' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-1.5 mb-2">' +
+                  '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#A8D3E6] border-2 border-[#3E3A39]">' + info.flag + ' ' + escapeHtml(item.category) + badgeCity + '</span>' +
+                  '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' +
+                '</div>' +
+                '<h3 class="font-bold text-[15px] leading-snug mb-1 ' + (item.bought ? 'line-through text-[#3E3A39]/55' : '') + '">' + escapeHtml(item.name) + '</h3>' +
+                (item.store ? '<p class="text-xs font-bold text-[#3E3A39]/75 mb-1">📍 ' + escapeHtml(item.store) + '</p>' : '') +
+                (item.purpose ? '<p class="text-xs font-bold text-[#3E3A39]/80 leading-relaxed mb-3 bg-[#FFFCF6] border-2 border-[#3E3A39]/25 rounded-2xl p-2.5">' + escapeHtml(item.purpose) + '</p>' : '') +
+                '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-dashed border-[#3E3A39]/20">' +
+                  '<button type="button" data-action="toggle" data-id="' + escapeHtml(item.id) + '" class="btn-pb ' + (item.bought ? 'btn-green' : 'btn-white') + ' px-3 py-1.5 text-xs">' +
+                    (item.bought ? '✓ 已買' : '○ 未買') +
+                  '</button>' +
+                  '<div class="flex items-center gap-1.5">' +
+                    (item.link ? '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer" class="btn-pb btn-sky px-2.5 py-1.5 text-xs">🔗 原文</a>' : '') +
+                    '<button type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-yellow px-2.5 py-1.5 text-xs" title="編輯">✏️</button>' +
+                    '<button type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-coral px-2.5 py-1.5 text-xs" title="刪除">🗑️</button>' +
+                  '</div>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join('');
+        } else {
+          container.className = 'flex flex-col gap-3';
+          container.innerHTML = list.map(function (item) {
+            var info = CATEGORY_TREE[item.country] || { flag: '🌏' };
+            var imgSrc = item.image || getFallbackImg(item);
+            var badgeCity = item.city ? ' · ' + escapeHtml(item.city) : '';
+
+            return (
+              '<div class="list-row p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 ' + (item.bought ? 'bg-[#B9DAA5]/30' : '') + '">' +
+                '<button type="button" data-action="toggle" data-id="' + escapeHtml(item.id) + '" class="btn-pb ' + (item.bought ? 'btn-green' : 'btn-white') + ' w-11 h-11 text-base shrink-0">' +
+                  (item.bought ? '✓' : '○') +
+                '</button>' +
+                '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="w-16 h-12 rounded-xl object-cover border-[3px] border-[#3E3A39] shrink-0 bg-[#FFFCF6]" />' +
+                '<div class="flex-1 min-w-[180px]">' +
+                  '<div class="flex flex-wrap items-center gap-1.5 mb-0.5">' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#A8D3E6] border-2 border-[#3E3A39]">' + info.flag + ' ' + escapeHtml(item.category) + badgeCity + '</span>' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' +
+                    (item.bought ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#B9DAA5] border-2 border-[#3E3A39]">CLEAR!</span>' : '') +
+                  '</div>' +
+                  '<h3 class="font-bold text-sm ' + (item.bought ? 'line-through text-[#3E3A39]/55' : '') + '">' + escapeHtml(item.name) + '</h3>' +
+                  '<p class="text-xs font-bold text-[#3E3A39]/75 truncate">' +
+                    (item.store ? '📍 ' + escapeHtml(item.store) + '　' : '') +
+                    escapeHtml(item.purpose) +
+                  '</p>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0 ml-auto">' +
+                  (item.link ? '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer" class="btn-pb btn-sky px-2.5 py-1.5 text-xs">🔗</a>' : '') +
+                  '<button type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-yellow px-2.5 py-1.5 text-xs" title="編輯">✏️</button>' +
+                  '<button type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-coral px-2.5 py-1.5 text-xs" title="刪除">🗑️</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        updateFilterDropdowns();
+        renderHUD();
+        renderItems();
+      }
+
+      /* ---------------------------------------------------------------
+         MODALS
+      --------------------------------------------------------------- */
+      function openAddModal() {
+        playChime('click');
+        document.getElementById('itemModalTitle').textContent = '＋ 新增目標';
+        document.getElementById('editItemId').value = '';
+        document.getElementById('itemForm').reset();
+        document.getElementById('fCountry').value = filterCountry !== 'ALL' ? filterCountry : '韓國';
+        updateFormCategories(filterCategory !== 'ALL' ? filterCategory : '', filterCity !== 'ALL' ? filterCity : '');
+        formUploadedImage = '';
+        document.getElementById('fImagePreview').src = '';
+        document.getElementById('fImagePreviewWrap').classList.add('hidden');
+        document.getElementById('itemModal').classList.add('open');
+      }
+
+      function openEditModal(id) {
+        var item = items.find(function (i) { return i.id === id; });
+        if (!item) return;
+        playChime('click');
+        document.getElementById('itemModalTitle').textContent = '✏️ 編輯目標';
+        document.getElementById('editItemId').value = item.id;
+        document.getElementById('fCountry').value = item.country;
+        updateFormCategories(item.category, item.city);
+        document.getElementById('fName').value = item.name || '';
+        document.getElementById('fStore').value = item.store || '';
+        document.getElementById('fLocalPrice').value = item.localPrice !== undefined && item.localPrice !== null ? item.localPrice : '';
+        document.getElementById('fHkdPrice').value = item.hkdPrice !== undefined && item.hkdPrice !== null ? item.hkdPrice : '';
+        document.getElementById('fPurpose').value = item.purpose || '';
+        document.getElementById('fLink').value = item.link || '';
+        document.getElementById('fImageFile').value = '';
+        document.getElementById('fImageUrl').value = (item.image && item.image.indexOf('http') === 0) ? item.image : '';
+        formUploadedImage = item.image || '';
+        if (formUploadedImage) {
+          document.getElementById('fImagePreview').src = formUploadedImage;
+          document.getElementById('fImagePreviewWrap').classList.remove('hidden');
+        } else {
+          document.getElementById('fImagePreview').src = '';
+          document.getElementById('fImagePreviewWrap').classList.add('hidden');
+        }
+        document.getElementById('itemModal').classList.add('open');
+      }
+
+      function closeItemModal() {
+        document.getElementById('itemModal').classList.remove('open');
+      }
+
+      /* ---------------------------------------------------------------
+         INIT
+      --------------------------------------------------------------- */
+      function initApp() {
+        loadLocalData();
+        renderAll();
+
+        if (supabaseClient) {
+          loadFromCloud();
+          subscribeRealtime();
+        } else {
+          setSyncStatus('', '本機模式');
+        }
+
+        document.getElementById('btnManualSync').addEventListener('click', function () {
+          playChime('click');
+          if (!supabaseClient) {
+            showToast('未設定 Supabase URL / Key，目前為本機模式');
+            return;
+          }
+          loadFromCloud();
+        });
+
+        document.getElementById('btnAudioToggle').addEventListener('click', function () {
+          soundEnabled = !soundEnabled;
+          this.textContent = soundEnabled ? '🔊' : '🔇';
+          showToast(soundEnabled ? '已開啟音效' : '已靜音');
+        });
+
+        document.querySelectorAll('.country-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            playChime('click');
+            filterCountry = btn.dataset.country;
+            filterCategory = 'ALL';
+            filterCity = 'ALL';
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('.status-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            playChime('click');
+            filterStatus = btn.dataset.status;
+            renderAll();
+          });
+        });
+
+        document.getElementById('filterCategory').addEventListener('change', function (e) {
+          playChime('click');
+          filterCategory = e.target.value;
+          filterCity = 'ALL';
+          renderAll();
+        });
+
+        document.getElementById('filterCity').addEventListener('change', function (e) {
+          playChime('click');
+          filterCity = e.target.value;
+          renderAll();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+          searchQuery = e.target.value;
+          renderItems();
+        });
+
+        document.getElementById('btnViewToggle').addEventListener('click', function () {
+          playChime('click');
+          viewMode = viewMode === 'polaroid' ? 'list' : 'polaroid';
+          renderAll();
+        });
+
+        document.getElementById('itemsContainer').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          var action = btn.dataset.action;
+          var id = btn.dataset.id;
+          var idx = items.findIndex(function (i) { return i.id === id; });
+          if (idx === -1) return;
+
+          if (action === 'toggle') {
+            items[idx].bought = !items[idx].bought;
+            saveLocalData();
+            upsertItemToCloud(items[idx]);
+            playChime(items[idx].bought ? 'clear' : 'click');
+            if (items[idx].bought) showToast('CLEAR! 已標記為已買 ✨');
+            renderAll();
+          } else if (action === 'edit') {
+            openEditModal(id);
+          } else if (action === 'delete') {
+            var removedName = items[idx].name;
+            items.splice(idx, 1);
+            saveLocalData();
+            deleteItemFromCloud(id);
+            playChime('click');
+            showToast('已刪除：' + removedName);
+            renderAll();
+          }
+        });
+
+        document.getElementById('btnAddItem').addEventListener('click', openAddModal);
+        document.getElementById('btnEmptyAdd').addEventListener('click', openAddModal);
+        document.getElementById('btnCloseItemModal').addEventListener('click', closeItemModal);
+        document.getElementById('btnCancelItem').addEventListener('click', closeItemModal);
+
+        document.getElementById('fCountry').addEventListener('change', function () {
+          updateFormCategories();
+        });
+        document.getElementById('fCategory').addEventListener('change', function () {
+          updateFormCities();
+        });
+        document.getElementById('fLocalPrice').addEventListener('input', function (e) {
+          var val = parseFloat(e.target.value);
+          if (!isNaN(val)) {
+            var country = document.getElementById('fCountry').value;
+            var cur = CATEGORY_TREE[country].currency;
+            document.getElementById('fHkdPrice').value = Math.round(val * (rates[cur] || 1));
+          } else {
+            document.getElementById('fHkdPrice').value = '';
+          }
+        });
+
+        /* Image Upload：新增時上載截圖會順便 AI 自動填；編輯現有項目就只換圖，唔覆寫欄位 */
+        document.getElementById('fImageFile').addEventListener('change', function (e) {
+          var file = e.target.files[0];
+          if (!file) return;
+          compressImageFile(file, 640, 0.8).then(function (dataUrl) {
+            formUploadedImage = dataUrl;
+            document.getElementById('fImagePreview').src = dataUrl;
+            document.getElementById('fImagePreviewWrap').classList.remove('hidden');
+          });
+        });
+
+        document.getElementById('fImageUrl').addEventListener('input', function (e) {
+          var url = e.target.value.trim();
+          if (url) {
+            formUploadedImage = url;
+            document.getElementById('fImagePreview').src = url;
+            document.getElementById('fImagePreviewWrap').classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('btnClearPreview').addEventListener('click', function () {
+          formUploadedImage = '';
+          document.getElementById('fImageFile').value = '';
+          document.getElementById('fImageUrl').value = '';
+          document.getElementById('fImagePreview').src = '';
+          document.getElementById('fImagePreviewWrap').classList.add('hidden');
+        });
+
+        /* Save Item */
+        document.getElementById('itemForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var editId = document.getElementById('editItemId').value;
+          var country = document.getElementById('fCountry').value;
+          var category = document.getElementById('fCategory').value;
+          var cities = CATEGORY_TREE[country].categories[category] || [];
+          var city = cities.length > 0 ? document.getElementById('fCity').value : '';
+          var localRaw = document.getElementById('fLocalPrice').value.trim();
+          var hkdRaw = document.getElementById('fHkdPrice').value.trim();
+          var existing = editId ? items.find(function (i) { return i.id === editId; }) : null;
+
+          var record = {
+            id: editId || ('item-' + Date.now()),
+            country: country,
+            category: category,
+            city: city,
+            name: document.getElementById('fName').value.trim(),
+            store: document.getElementById('fStore').value.trim(),
+            localPrice: localRaw === '' ? '' : parseFloat(localRaw),
+            hkdPrice: hkdRaw === '' ? '' : parseFloat(hkdRaw),
+            purpose: document.getElementById('fPurpose').value.trim(),
+            link: document.getElementById('fLink').value.trim(),
+            image: formUploadedImage || '',
+            bought: existing ? existing.bought : false
+          };
+
+          if (editId) {
+            var idx = items.findIndex(function (i) { return i.id === editId; });
+            if (idx > -1) items[idx] = record;
+            showToast('已更新目標！');
+          } else {
+            items.unshift(record);
+            showToast('已新增目標！');
+          }
+
+          saveLocalData();
+          upsertItemToCloud(record);
+          playChime('clear');
+          closeItemModal();
+          renderAll();
+        });
+
+        /* Rates Modal */
+        document.getElementById('btnRates').addEventListener('click', function () {
+          playChime('click');
+          document.getElementById('rateJPY').value = rates.JPY;
+          document.getElementById('rateKRW').value = rates.KRW;
+          document.getElementById('rateTWD').value = rates.TWD;
+          document.getElementById('ratesModal').classList.add('open');
+        });
+        document.getElementById('btnCloseRates').addEventListener('click', function () {
+          document.getElementById('ratesModal').classList.remove('open');
+        });
+        document.getElementById('btnResetRates').addEventListener('click', function () {
+          rates = { JPY: DEFAULT_RATES.JPY, KRW: DEFAULT_RATES.KRW, TWD: DEFAULT_RATES.TWD };
+          document.getElementById('rateJPY').value = rates.JPY;
+          document.getElementById('rateKRW').value = rates.KRW;
+          document.getElementById('rateTWD').value = rates.TWD;
+          saveRates();
+          showToast('已重設預設匯率');
+        });
+        document.getElementById('ratesForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          rates = {
+            JPY: parseFloat(document.getElementById('rateJPY').value) || DEFAULT_RATES.JPY,
+            KRW: parseFloat(document.getElementById('rateKRW').value) || DEFAULT_RATES.KRW,
+            TWD: parseFloat(document.getElementById('rateTWD').value) || DEFAULT_RATES.TWD
+          };
+          saveRates();
+          upsertSettingsToCloud();
+          items.forEach(function (item) {
+            var val = parseFloat(item.localPrice);
+            if (!isNaN(val) && CATEGORY_TREE[item.country]) {
+              var cur = CATEGORY_TREE[item.country].currency;
+              item.hkdPrice = Math.round(val * (rates[cur] || 1));
+            }
+          });
+          saveLocalData();
+          syncAllToCloud();
+          renderAll();
+          playChime('clear');
+          document.getElementById('ratesModal').classList.remove('open');
+          showToast('已儲存匯率並重新換算 HKD！');
+        });
+
+        /* Backup Modal */
+        document.getElementById('btnBackup').addEventListener('click', function () {
+          playChime('click');
+          document.getElementById('backupModal').classList.add('open');
+        });
+        document.getElementById('btnCloseBackup').addEventListener('click', function () {
+          document.getElementById('backupModal').classList.remove('open');
+        });
+        document.getElementById('btnExportJson').addEventListener('click', function () {
+          var payload = JSON.stringify({ items: items, rates: rates }, null, 2);
+          var blob = new Blob([payload], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'travel_target_backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          playChime('clear');
+          showToast('已匯出 JSON 備份！');
+        });
+        document.getElementById('btnCopyJson').addEventListener('click', function () {
+          var payload = JSON.stringify({ items: items, rates: rates }, null, 2);
+          var ta = document.createElement('textarea');
+          ta.value = payload;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          playChime('click');
+          showToast('已複製 JSON 到剪貼簿！');
+        });
+        document.getElementById('importJsonFile').addEventListener('change', function (e) {
+          var file = e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var data = JSON.parse(ev.target.result);
+              if (Array.isArray(data)) {
+                items = data;
+              } else if (data && Array.isArray(data.items)) {
+                items = data.items;
+                if (data.rates) {
+                  rates = {
+                    JPY: parseFloat(data.rates.JPY) || DEFAULT_RATES.JPY,
+                    KRW: parseFloat(data.rates.KRW) || DEFAULT_RATES.KRW,
+                    TWD: parseFloat(data.rates.TWD) || DEFAULT_RATES.TWD
+                  };
+                  saveRates();
+                }
+              } else {
+                showToast('JSON 格式不正確');
+                return;
+              }
+              saveLocalData();
+              syncAllToCloud();
+              renderAll();
+              playChime('clear');
+              document.getElementById('backupModal').classList.remove('open');
+              showToast('成功匯入備份！');
+            } catch (err) {
+              showToast('讀取 JSON 失敗');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        /* Close modals on backdrop click */
+        ['itemModal', 'ratesModal', 'backupModal'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function (e) {
+            if (e.target.id === id) this.classList.remove('open');
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
