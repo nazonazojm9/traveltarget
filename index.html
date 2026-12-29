@@ -987,6 +987,12 @@
         if (state === 'synced' || state === 'syncing' || state === 'error') {
           dot.classList.add(state);
         }
+        if (state === 'synced') {
+          var now = new Date();
+          var pad = function (n) { return String(n).padStart(2, '0'); };
+          text += ' ' + now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate()) +
+            ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+        }
         label.textContent = text;
       }
 
