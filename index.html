@@ -1246,10 +1246,18 @@
 
         var cities = [];
         if (filterCategory !== 'ALL') {
-          Object.keys(CATEGORY_TREE).forEach(function (country) {
-            var list = CATEGORY_TREE[country].categories[filterCategory];
-            if (Array.isArray(list)) cities = list;
-          });
+          if (filterCountry !== 'ALL' && CATEGORY_TREE[filterCountry]) {
+            cities = CATEGORY_TREE[filterCountry].categories[filterCategory] || [];
+          } else {
+            Object.keys(CATEGORY_TREE).forEach(function (country) {
+              var list = CATEGORY_TREE[country].categories[filterCategory];
+              if (Array.isArray(list)) {
+                list.forEach(function (city) {
+                  if (cities.indexOf(city) === -1) cities.push(city);
+                });
+              }
+            });
+          }
         }
 
         if (filterCity !== 'ALL' && cities.indexOf(filterCity) === -1) {
