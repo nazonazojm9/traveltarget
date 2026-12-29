@@ -489,6 +489,17 @@
           <textarea id="fPurpose" rows="2" class="pb-input" placeholder="功效、色號建議、推薦菜式..."></textarea>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">🕐 營業時間（美食／景點）</label>
+            <input id="fHours" type="text" class="pb-input" placeholder="例如：星期一至五 11:00–21:00" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">🗺️ Google Map Link（美食／景點）</label>
+            <input id="fMaps" type="url" class="pb-input" placeholder="https://www.google.com/maps/..." />
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold mb-1">原文 Link</label>
           <input id="fLink" type="url" class="pb-input" placeholder="https://..." />
@@ -1350,7 +1361,7 @@
           if (filterStatus === 'TODO' && item.bought) return false;
           if (filterStatus === 'DONE' && !item.bought) return false;
           if (q) {
-            var hay = (item.name + ' ' + item.store + ' ' + item.purpose + ' ' + item.category + ' ' + item.city).toLowerCase();
+            var hay = (item.name + ' ' + item.store + ' ' + item.purpose + ' ' + item.category + ' ' + item.city + ' ' + (item.hours || '')).toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
@@ -1432,12 +1443,14 @@
                 '</div>' +
                 '<h3 class="font-bold text-[15px] leading-snug mb-1 ' + (item.bought ? 'line-through text-[#3E3A39]/55' : '') + '">' + escapeHtml(item.name) + '</h3>' +
                 (item.store ? '<p class="text-xs font-bold text-[#3E3A39]/75 mb-1">📍 ' + escapeHtml(item.store) + '</p>' : '') +
+                (item.hours ? '<p class="text-xs font-bold text-[#3E3A39]/75 mb-1">🕐 ' + escapeHtml(item.hours) + '</p>' : '') +
                 (item.purpose ? '<p class="text-xs font-bold text-[#3E3A39]/80 leading-relaxed mb-3 bg-[#FFFCF6] border-2 border-[#3E3A39]/25 rounded-2xl p-2.5">' + escapeHtml(item.purpose) + '</p>' : '') +
                 '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-dashed border-[#3E3A39]/20">' +
                   '<button type="button" data-action="toggle" data-id="' + escapeHtml(item.id) + '" class="btn-pb ' + (item.bought ? 'btn-green' : 'btn-white') + ' px-3 py-1.5 text-xs">' +
                     (item.bought ? '✓ 已買' : '○ 未買') +
                   '</button>' +
                   '<div class="flex items-center gap-1.5">' +
+                    (item.maps ? '<a href="' + escapeHtml(item.maps) + '" target="_blank" rel="noopener noreferrer" class="btn-pb btn-green px-2.5 py-1.5 text-xs">🗺️ 地圖</a>' : '') +
                     (item.link ? '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer" class="btn-pb btn-sky px-2.5 py-1.5 text-xs">🔗 原文</a>' : '') +
                     '<button type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-yellow px-2.5 py-1.5 text-xs" title="編輯">✏️</button>' +
                     '<button type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-coral px-2.5 py-1.5 text-xs" title="刪除">🗑️</button>' +
@@ -1468,10 +1481,12 @@
                   '<h3 class="font-bold text-sm ' + (item.bought ? 'line-through text-[#3E3A39]/55' : '') + '">' + escapeHtml(item.name) + '</h3>' +
                   '<p class="text-xs font-bold text-[#3E3A39]/75 truncate">' +
                     (item.store ? '📍 ' + escapeHtml(item.store) + '　' : '') +
+                    (item.hours ? '🕐 ' + escapeHtml(item.hours) + '　' : '') +
                     escapeHtml(item.purpose) +
                   '</p>' +
                 '</div>' +
                 '<div class="flex items-center gap-1.5 shrink-0 ml-auto">' +
+                  (item.maps ? '<a href="' + escapeHtml(item.maps) + '" target="_blank" rel="noopener noreferrer" class="btn-pb btn-green px-2.5 py-1.5 text-xs">🗺️</a>' : '') +
                   (item.link ? '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer" class="btn-pb btn-sky px-2.5 py-1.5 text-xs">🔗</a>' : '') +
                   '<button type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-yellow px-2.5 py-1.5 text-xs" title="編輯">✏️</button>' +
                   '<button type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '" class="btn-pb btn-coral px-2.5 py-1.5 text-xs" title="刪除">🗑️</button>' +
@@ -1518,6 +1533,8 @@
         document.getElementById('fHkdPrice').value = item.hkdPrice !== undefined && item.hkdPrice !== null ? item.hkdPrice : '';
         document.getElementById('fPurpose').value = item.purpose || '';
         document.getElementById('fLink').value = item.link || '';
+        document.getElementById('fHours').value = item.hours || '';
+        document.getElementById('fMaps').value = item.maps || '';
         document.getElementById('fImageFile').value = '';
         document.getElementById('fImageUrl').value = (item.image && item.image.indexOf('http') === 0) ? item.image : '';
         formUploadedImage = item.image || '';
@@ -1715,6 +1732,8 @@
             hkdPrice: hkdRaw === '' ? '' : parseFloat(hkdRaw),
             purpose: document.getElementById('fPurpose').value.trim(),
             link: document.getElementById('fLink').value.trim(),
+            hours: document.getElementById('fHours').value.trim(),
+            maps: document.getElementById('fMaps').value.trim(),
             image: formUploadedImage || '',
             bought: existing ? existing.bought : false
           };
