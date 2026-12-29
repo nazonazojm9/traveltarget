@@ -360,6 +360,9 @@
             <button id="btnAddItem" type="button" class="btn-pb btn-coral px-4 py-2 text-sm">
               ＋ 新增目標
             </button>
+            <button id="btnUndo" type="button" class="btn-pb btn-white px-3 py-2 text-sm" title="復原上一步" disabled style="opacity:.45">
+              ↩ 復原上一步
+            </button>
             <button id="btnRates" type="button" class="btn-pb btn-sky px-3 py-2 text-sm">
               💱 匯率設定
             </button>
@@ -958,6 +961,32 @@
       var formUploadedImage = '';
       var realtimeChannel = null;
       var realtimeTimer = null;
+      var undoStack = [];
+      function pushUndo() {
+        undoStack.push(JSON.stringify(items));
+        if (undoStack.length > 20) undoStack.shift();
+        updateUndoBtn();
+      }
+      function updateUndoBtn() {
+        var b = document.getElementById('btnUndo');
+        if (!b) return;
+        b.disabled = undoStack.length === 0;
+        b.style.opacity = undoStack.length === 0 ? '.45' : '1';
+      }
+      function doUndo() {
+        if (!undoStack.length) return;
+        var prev = JSON.parse(undoStack.pop());
+        var prevIds = {};
+        prev.forEach(function (i) { prevIds[i.id] = true; });
+        items.forEach(function (i) { if (!prevIds[i.id]) deleteItemFromCloud(i.id); });
+        items = prev;
+        saveLocalData();
+        items.forEach(function (i) { upsertItemToCloud(i); });
+        updateUndoBtn();
+        playChime('click');
+        showToast('已復原上一步');
+        renderAll();
+      }
 
       /* ---------------------------------------------------------------
          UI HELPERS
@@ -1586,6 +1615,7 @@
           if (idx === -1) return;
 
           if (action === 'toggle') {
+            pushUndo();
             items[idx].bought = !items[idx].bought;
             saveLocalData();
             upsertItemToCloud(items[idx]);
@@ -1596,6 +1626,7 @@
             openEditModal(id);
           } else if (action === 'delete') {
             var removedName = items[idx].name;
+            pushUndo();
             items.splice(idx, 1);
             saveLocalData();
             deleteItemFromCloud(id);
@@ -1606,6 +1637,12 @@
         });
 
         document.getElementById('btnAddItem').addEventListener('click', openAddModal);
+        document.getElementById('btnUndo').addEventListener('click', doUndo);
+        document.addEventListener('keydown', function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+            e.preventDefault(); doUndo();
+          }
+        });
         document.getElementById('btnEmptyAdd').addEventListener('click', openAddModal);
         document.getElementById('btnCloseItemModal').addEventListener('click', closeItemModal);
         document.getElementById('btnCancelItem').addEventListener('click', closeItemModal);
@@ -1682,6 +1719,7 @@
             bought: existing ? existing.bought : false
           };
 
+          pushUndo();
           if (editId) {
             var idx = items.findIndex(function (i) { return i.id === editId; });
             if (idx > -1) items[idx] = record;
@@ -1779,6 +1817,7 @@
           reader.onload = function (ev) {
             try {
               var data = JSON.parse(ev.target.result);
+              pushUndo();
               if (Array.isArray(data)) {
                 items = data;
               } else if (data && Array.isArray(data.items)) {
