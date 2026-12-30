@@ -582,6 +582,9 @@
             <input type="file" id="importJsonFile" accept="application/json" class="hidden" />
           </label>
         </div>
+        <button type="button" id="btnExportExcel" class="btn-pb btn-yellow w-full py-2.5 text-sm">
+          📊 匯出 Excel
+        </button>
         <button type="button" id="btnCopyJson" class="btn-pb btn-white w-full py-2 text-xs">
           📋 複製 JSON 到剪貼簿
         </button>
@@ -1826,6 +1829,30 @@
           URL.revokeObjectURL(url);
           playChime('clear');
           showToast('已匯出 JSON 備份！');
+        });
+        document.getElementById('btnExportExcel').addEventListener('click', function () {
+          var esc = function (v) { return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+          var head = ['國家','類型','城市','名稱','店舖/地址','當地價錢','港幣','營業時間','備註','狀態','Google Map','原文Link'];
+          var rows = items.map(function (i) {
+            var st = i.bought ? (i.category && i.category.indexOf('美食') > -1 ? '已試' : (i.category && i.category.indexOf('景點') > -1 ? '已去' : '已買'))
+                              : (i.category && i.category.indexOf('美食') > -1 ? '未試' : (i.category && i.category.indexOf('景點') > -1 ? '未去' : '未買'));
+            return [i.country, i.category, i.city, i.name, i.store, i.localPrice, i.hkdPrice, i.hours || '', i.purpose, st, i.maps || '', i.link]
+              .map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('');
+          });
+          var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><tr>' +
+            head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
+            rows.map(function (r) { return '<tr>' + r + '</tr>'; }).join('') + '</table></body></html>';
+          var blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          var d = new Date();
+          var pad = function (n) { return String(n).padStart(2, '0'); };
+          a.download = 'travel_target_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.xls';
+          a.click();
+          URL.revokeObjectURL(url);
+          playChime('clear');
+          showToast('已匯出 Excel！');
         });
         document.getElementById('btnCopyJson').addEventListener('click', function () {
           var payload = JSON.stringify({ items: items, rates: rates }, null, 2);
