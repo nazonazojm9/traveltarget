@@ -1409,6 +1409,11 @@
         document.getElementById('btnViewToggle').textContent = viewMode === 'polaroid' ? '📋 清單模式' : '📸 圖片模式';
       }
 
+      function doneLabel(item) {
+        if (item.category && item.category.indexOf('美食') > -1) return item.bought ? '✓ 已試' : '○ 未試';
+        if (item.category && item.category.indexOf('景點') > -1) return item.bought ? '✓ 已去' : '○ 未去';
+        return item.bought ? '✓ 已買' : '○ 未買';
+      }
       function renderItems() {
         var container = document.getElementById('itemsContainer');
         var empty = document.getElementById('emptyState');
@@ -1447,7 +1452,7 @@
                 (item.purpose ? '<p class="text-xs font-bold text-[#3E3A39]/80 leading-relaxed mb-3 bg-[#FFFCF6] border-2 border-[#3E3A39]/25 rounded-2xl p-2.5">' + escapeHtml(item.purpose) + '</p>' : '') +
                 '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-dashed border-[#3E3A39]/20">' +
                   '<button type="button" data-action="toggle" data-id="' + escapeHtml(item.id) + '" class="btn-pb ' + (item.bought ? 'btn-green' : 'btn-white') + ' px-3 py-1.5 text-xs">' +
-                    (item.bought ? '✓ 已買' : '○ 未買') +
+                    doneLabel(item) +
                   '</button>' +
                   '<div class="flex items-center gap-1.5">' +
                     (item.maps ? '<a href="' + escapeHtml(item.maps) + '" target="_blank" rel="noopener noreferrer" class="btn-pb btn-green px-2.5 py-1.5 text-xs">🗺️ 地圖</a>' : '') +
