@@ -1372,7 +1372,9 @@
         var info = CATEGORY_TREE[item.country] || { symbol: '' };
         var hasLocal = item.localPrice !== '' && item.localPrice !== null && item.localPrice !== undefined && !isNaN(parseFloat(item.localPrice));
         var hasHkd = item.hkdPrice !== '' && item.hkdPrice !== null && item.hkdPrice !== undefined && !isNaN(parseFloat(item.hkdPrice));
-        if (!hasLocal && !hasHkd) return '未標價';
+        if (!hasLocal && !hasHkd) {
+          return (typeof item.localPrice === 'string' && item.localPrice.trim()) ? item.localPrice.trim() : '';
+        }
         var parts = [];
         if (hasLocal) parts.push(info.symbol + Number(item.localPrice).toLocaleString());
         if (hasHkd) parts.push('HK$' + Math.round(Number(item.hkdPrice)).toLocaleString());
@@ -1444,7 +1446,7 @@
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-1.5 mb-2">' +
                   '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 border-[#3E3A39]" style="background-color:' + (info.badgeBg || '#A8D3E6') + '"><img class="flag-icon flag-icon-sm" src="https://flagcdn.com/w40/' + info.flag + '.png" alt="" />' + escapeHtml(item.category) + badgeCity + '</span>' +
-                  '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' +
+                  (formatPriceText(item) ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' : '') +
                 '</div>' +
                 '<h3 class="font-bold text-[15px] leading-snug mb-1 ' + (item.bought ? 'line-through text-[#3E3A39]/55' : '') + '">' + escapeHtml(item.name) + '</h3>' +
                 (item.store ? '<p class="text-xs font-bold text-[#3E3A39]/75 mb-1">📍 ' + escapeHtml(item.store) + '</p>' : '') +
@@ -1480,7 +1482,7 @@
                 '<div class="flex-1 min-w-[180px]">' +
                   '<div class="flex flex-wrap items-center gap-1.5 mb-0.5">' +
                     '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-[#3E3A39]" style="background-color:' + (info.badgeBg || '#A8D3E6') + '"><img class="flag-icon flag-icon-sm" src="https://flagcdn.com/w40/' + info.flag + '.png" alt="" />' + escapeHtml(item.category) + badgeCity + '</span>' +
-                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' +
+                    (formatPriceText(item) ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F6D27A] border-2 border-[#3E3A39]">' + escapeHtml(formatPriceText(item)) + '</span>' : '') +
                     (item.bought ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#B9DAA5] border-2 border-[#3E3A39]">CLEAR!</span>' : '') +
                   '</div>' +
                   '<h3 class="font-bold text-sm ' + (item.bought ? 'line-through text-[#3E3A39]/55' : '') + '">' + escapeHtml(item.name) + '</h3>' +
